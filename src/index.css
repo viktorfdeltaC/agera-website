@@ -336,3 +336,114 @@ body {
   border: 1px solid rgba(255,255,255,.18);
   box-shadow: 0 8px 32px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.15);
 }
+
+/* ── Easing tokens ─────────────────────────── */
+:root {
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:    cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Scroll progress bar ───────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--indigo), var(--crimson));
+  z-index: 200;
+  pointer-events: none;
+  transform-origin: left;
+  transition: width .08s linear;
+}
+
+/* ── Ripple effect ─────────────────────────── */
+@keyframes rippleOut {
+  to { transform: scale(4); opacity: 0; }
+}
+.ripple-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,.28);
+  transform: scale(0);
+  animation: rippleOut 550ms var(--ease-out-expo) forwards;
+  pointer-events: none;
+}
+
+/* ── Spinner ───────────────────────────────── */
+@keyframes spinStep {
+  to { transform: rotate(360deg); }
+}
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spinStep .65s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ── Checkmark draw ────────────────────────── */
+@keyframes dashDraw {
+  to { stroke-dashoffset: 0; }
+}
+.check-draw {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: dashDraw .5s var(--ease-out-expo) .2s forwards;
+}
+
+/* ── Accent line grow ──────────────────────── */
+@keyframes lineGrow {
+  from { width: 0; opacity: 0; }
+  to   { width: 32px; opacity: 1; }
+}
+/* triggered when parent .reveal becomes .visible */
+.reveal.visible .accent-line,
+.reveal-left.visible .accent-line,
+.reveal-right.visible .accent-line {
+  animation: lineGrow .55s var(--ease-out-expo) .15s both;
+}
+
+/* ── Service row hover indicator ──────────── */
+@keyframes borderSlideDown {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.svc-row-indicator {
+  position: absolute;
+  left: 0; top: 0;
+  width: 2px; height: 100%;
+  background: linear-gradient(to bottom, var(--indigo), var(--crimson));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform .3s var(--ease-out-quart);
+  border-radius: 0 1px 1px 0;
+}
+.svc-row:hover .svc-row-indicator { transform: scaleY(1); }
+
+/* ── Nav active link ───────────────────────── */
+.nav-link.active { color: var(--indigo) !important; }
+.nav-link.active::after { width: 100%; }
+
+/* ── Testimonial progress ──────────────────── */
+@keyframes progressFill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.tl-progress {
+  height: 2px;
+  background: linear-gradient(90deg, var(--indigo), var(--crimson));
+  transform-origin: left;
+  border-radius: 1px;
+  animation: progressFill 5s linear forwards;
+}
+
+/* ── Reduced motion ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 
 const REVIEWS = [
   {
@@ -24,11 +24,15 @@ const REVIEWS = [
   },
 ]
 
+const INTERVAL = 5000
+
 function Stars({ count }) {
   return (
     <div style={{ display: 'flex', gap: '3px', marginBottom: '20px' }}>
       {Array.from({ length: 5 }).map((_, i) => (
-        <svg key={i} width="16" height="16" viewBox="0 0 16 16" fill={i < count ? '#C0392B' : '#e2e8f0'}>
+        <svg key={i} width="16" height="16" viewBox="0 0 16 16"
+             fill={i < count ? '#C0392B' : '#e2e8f0'}
+             style={{ transition: 'fill .2s ease', transitionDelay: `${i * 0.05}s` }}>
           <path d="M8 1l1.854 3.756L14 5.517l-3 2.923.708 4.13L8 10.5l-3.708 2.07L5 8.44 2 5.517l4.146-.761z"/>
         </svg>
       ))}
@@ -37,21 +41,35 @@ function Stars({ count }) {
 }
 
 export default function Testimonials() {
-  const [active, setActive] = useState(0)
+  const [active, setActive]         = useState(0)
+  const [progKey, setProgKey]       = useState(0)   // remount progress bar to restart animation
+  const [paused, setPaused]         = useState(false)
+  const [transitioning, setTrans]   = useState(false)
   const timerRef = useRef(null)
   const sectionRef = useRef(null)
 
-  const goTo = (i) => {
-    setActive(i)
-    clearInterval(timerRef.current)
-    timerRef.current = setInterval(() => setActive(p => (p + 1) % REVIEWS.length), 5000)
-  }
+  const goTo = useCallback((i) => {
+    if (i === active) return
+    setTrans(true)
+    setTimeout(() => {
+      setActive(i)
+      setProgKey(k => k + 1)
+      setTrans(false)
+    }, 220)
+  }, [active])
 
+  const advance = useCallback(() => {
+    goTo((active + 1) % REVIEWS.length)
+  }, [active, goTo])
+
+  // Auto-play
   useEffect(() => {
-    timerRef.current = setInterval(() => setActive(p => (p + 1) % REVIEWS.length), 5000)
-    return () => clearInterval(timerRef.current)
-  }, [])
+    if (paused) return
+    timerRef.current = setTimeout(advance, INTERVAL)
+    return () => clearTimeout(timerRef.current)
+  }, [advance, paused, progKey])
 
+  // Scroll reveal
   useEffect(() => {
     const io = new IntersectionObserver(
       entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') }),
@@ -61,20 +79,26 @@ export default function Testimonials() {
     return () => io.disconnect()
   }, [])
 
+  const manualGo = (i) => {
+    clearTimeout(timerRef.current)
+    setPaused(false)
+    goTo(i)
+    setProgKey(k => k + 1)
+  }
+
+  const r = REVIEWS[active]
+
   return (
     <section id="referenzen" ref={sectionRef}
              style={{ background: '#fff', padding: '120px 24px', overflow: 'hidden', position: 'relative' }}>
 
-      {/* Background decorative quote */}
+      {/* Decorative quote watermark */}
       <div style={{
-        position: 'absolute', top: '10%', right: '5%',
+        position: 'absolute', top: '8%', right: '4%',
         fontFamily: "'Playfair Display', serif",
-        fontSize: 'clamp(140px, 20vw, 260px)',
+        fontSize: 'clamp(120px, 18vw, 240px)',
         color: 'rgba(45,48,112,.04)',
-        lineHeight: 1,
-        pointerEvents: 'none',
-        userSelect: 'none',
-        fontWeight: 700,
+        lineHeight: 1, pointerEvents: 'none', userSelect: 'none', fontWeight: 700,
       }}>
         "
       </div>
@@ -82,179 +106,164 @@ export default function Testimonials() {
       <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 2 }}>
 
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '72px' }}>
-          <div className="reveal" style={{ marginBottom: '16px' }}>
-            <span className="s-label s-label-light">Kundenstimmen</span>
+        <div style={{
+          display: 'grid', gridTemplateColumns: '1fr 1fr',
+          gap: '48px', alignItems: 'end',
+          marginBottom: '72px', paddingBottom: '48px',
+          borderBottom: '1px solid rgba(15,23,42,.07)',
+        }}>
+          <div className="reveal-left">
+            <span className="s-label s-label-light" style={{ marginBottom: '20px', display: 'inline-flex' }}>
+              Kundenstimmen
+            </span>
+            <h2 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 'clamp(2rem, 3.5vw, 3rem)', fontWeight: 600,
+              letterSpacing: '-.025em', lineHeight: 1.1, color: '#0f172a', margin: 0,
+            }}>
+              Was Eigentümer{' '}
+              <em style={{ fontStyle: 'italic', color: '#2D3070' }}>berichten.</em>
+            </h2>
           </div>
-          <h2 className="reveal delay-1" style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
-            fontWeight: 600,
-            letterSpacing: '-.025em',
-            lineHeight: 1.1,
-            color: '#0f172a',
-            marginBottom: '16px',
-          }}>
-            Was unsere Eigentümer{' '}
-            <em style={{ fontStyle: 'italic', color: '#2D3070' }}>sagen.</em>
-          </h2>
-          <p className="reveal delay-2" style={{
-            fontFamily: "'DM Sans', sans-serif",
-            fontSize: '1.0625rem',
-            color: '#64748b',
-            maxWidth: '420px',
-            margin: '0 auto',
-            lineHeight: 1.7,
-          }}>
-            Über 340 Bewertungen — hier ein Einblick in die Erfahrungen unserer Kunden.
-          </p>
+          <div className="reveal">
+            <p style={{
+              fontFamily: "'DM Sans', sans-serif", fontSize: '1rem',
+              color: '#64748b', lineHeight: 1.75, margin: 0, maxWidth: '400px',
+            }}>
+              Über 340 verifizierte Bewertungen — hier ein Einblick in die Erfahrungen unserer Kunden.
+            </p>
+          </div>
         </div>
 
-        {/* Carousel */}
-        <div className="reveal delay-2" style={{ position: 'relative', maxWidth: '860px', margin: '0 auto' }}>
+        {/* Review display */}
+        <div className="reveal"
+             onMouseEnter={() => setPaused(true)}
+             onMouseLeave={() => setPaused(false)}>
 
-          {/* Track */}
-          <div style={{ overflow: 'hidden', borderRadius: '20px' }}>
-            <div className="tl-track"
-                 style={{ transform: `translateX(-${active * 100}%)` }}>
-              {REVIEWS.map((r, i) => (
-                <div key={i} style={{
-                  minWidth: '100%',
-                  padding: '56px 64px',
-                  background: 'linear-gradient(145deg, #f8fafc, #fff)',
-                  border: '1px solid rgba(45,48,112,.08)',
-                  borderRadius: '20px',
-                  boxSizing: 'border-box',
-                  position: 'relative',
+          {/* Content with crossfade */}
+          <div style={{
+            display: 'grid', gridTemplateColumns: '1fr auto',
+            gap: '80px', alignItems: 'start', marginBottom: '48px',
+          }}>
+            {/* Quote */}
+            <div style={{
+              opacity: transitioning ? 0 : 1,
+              transform: transitioning ? 'translateY(10px)' : 'translateY(0)',
+              transition: 'opacity .22s var(--ease-out-quart), transform .22s var(--ease-out-quart)',
+            }}>
+              {/* Opening mark */}
+              <div style={{
+                fontFamily: "'Playfair Display', serif",
+                fontSize: '4rem', color: 'rgba(192,57,43,.15)',
+                lineHeight: .8, fontWeight: 700, marginBottom: '12px',
+                userSelect: 'none',
+              }}>
+                "
+              </div>
+
+              <Stars count={r.stars} />
+
+              <p style={{
+                fontFamily: "'DM Sans', sans-serif",
+                fontSize: '1.125rem', color: '#334155',
+                lineHeight: 1.8, margin: '0 0 36px',
+                fontStyle: 'italic', maxWidth: '640px',
+              }}>
+                {r.text}
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <div style={{
+                  width: '48px', height: '48px', borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #2D3070, #C0392B)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  color: '#fff', fontFamily: "'DM Sans', sans-serif",
+                  fontWeight: 700, fontSize: '.875rem', flexShrink: 0,
                 }}>
-                  {/* Large quote mark */}
-                  <div style={{
-                    position: 'absolute', top: '32px', left: '56px',
-                    fontFamily: "'Playfair Display', serif",
-                    fontSize: '5rem',
-                    color: 'rgba(192,57,43,.12)',
-                    lineHeight: 1,
-                    fontWeight: 700,
-                    pointerEvents: 'none',
-                    userSelect: 'none',
-                  }}>
-                    "
+                  {r.initials}
+                </div>
+                <div>
+                  <div style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: '.9375rem', color: '#0f172a', marginBottom: '2px' }}>
+                    {r.name}
                   </div>
-
-                  <Stars count={r.stars} />
-
-                  <p style={{
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: '1.0625rem',
-                    color: '#334155',
-                    lineHeight: 1.8,
-                    marginBottom: '40px',
-                    fontStyle: 'italic',
-                    maxWidth: '680px',
-                    position: 'relative',
-                    zIndex: 1,
-                  }}>
-                    "{r.text}"
-                  </p>
-
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div style={{
-                      width: '48px', height: '48px',
-                      borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #2D3070, #C0392B)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: '#fff',
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontWeight: 700,
-                      fontSize: '.875rem',
-                      flexShrink: 0,
-                    }}>
-                      {r.initials}
-                    </div>
-                    <div>
-                      <div style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontWeight: 600,
-                        fontSize: '.9375rem',
-                        color: '#0f172a',
-                        marginBottom: '2px',
-                      }}>
-                        {r.name}
-                      </div>
-                      <div style={{
-                        fontFamily: "'DM Sans', sans-serif",
-                        fontSize: '.8rem',
-                        color: '#94a3b8',
-                      }}>
-                        {r.role}
-                      </div>
-                    </div>
+                  <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '.8rem', color: '#94a3b8' }}>
+                    {r.role}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Navigation sidebar */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '8px' }}>
+              {REVIEWS.map((rev, i) => (
+                <button key={i} onClick={() => manualGo(i)}
+                        style={{
+                          background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+                          display: 'flex', alignItems: 'center', gap: '12px',
+                          opacity: active === i ? 1 : .35,
+                          transition: 'opacity .3s ease',
+                        }}>
+                  <div style={{
+                    width: '32px', height: '32px', borderRadius: '50%', flexShrink: 0,
+                    background: active === i
+                      ? 'linear-gradient(135deg, #2D3070, #C0392B)'
+                      : '#e2e8f0',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: active === i ? '#fff' : '#94a3b8',
+                    fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: '.7rem',
+                    transition: 'background .3s ease, color .3s ease',
+                  }}>
+                    {rev.initials}
+                  </div>
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '.75rem', fontWeight: 600, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                      {rev.name.split(' ')[0]}
+                    </div>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
 
-          {/* Dots */}
+          {/* Progress track */}
           <div style={{
-            display: 'flex', justifyContent: 'center',
-            gap: '10px', marginTop: '32px',
+            height: '2px', background: 'rgba(15,23,42,.06)',
+            borderRadius: '1px', overflow: 'hidden',
           }}>
-            {REVIEWS.map((_, i) => (
-              <button key={i} onClick={() => goTo(i)}
-                      style={{
-                        width: active === i ? '28px' : '8px',
-                        height: '8px',
-                        borderRadius: '4px',
-                        background: active === i
-                          ? 'linear-gradient(90deg, #2D3070, #C0392B)'
-                          : 'rgba(45,48,112,.18)',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: 0,
-                        transition: 'all .4s ease',
-                      }}
-              />
-            ))}
+            <div
+              key={`${progKey}-${paused}`}
+              className="tl-progress"
+              style={{
+                animationDuration: `${INTERVAL}ms`,
+                animationPlayState: paused ? 'paused' : 'running',
+              }}
+            />
           </div>
-
-          {/* Arrow buttons */}
-          {[
-            { dir: -1, side: 'left' },
-            { dir:  1, side: 'right' },
-          ].map(({ dir, side }) => (
-            <button key={side}
-                    onClick={() => goTo((active + dir + REVIEWS.length) % REVIEWS.length)}
-                    style={{
-                      position: 'absolute',
-                      top: '50%', [side]: '-56px',
-                      transform: 'translateY(-50%)',
-                      width: '44px', height: '44px',
-                      borderRadius: '50%',
-                      background: '#fff',
-                      border: '1px solid rgba(45,48,112,.12)',
-                      cursor: 'pointer',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 4px 12px rgba(0,0,0,.06)',
-                      transition: 'all .3s ease',
-                      color: '#2D3070',
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.background = '#2D3070'
-                      e.currentTarget.style.color = '#fff'
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.background = '#fff'
-                      e.currentTarget.style.color = '#2D3070'
-                    }}
-            >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path d={dir === -1 ? 'M10 3L5 8l5 5' : 'M6 3l5 5-5 5'}
-                      stroke="currentColor" strokeWidth="1.8"
-                      strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </button>
-          ))}
+          <div style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            marginTop: '16px',
+          }}>
+            {/* Dot nav */}
+            <div style={{ display: 'flex', gap: '8px' }}>
+              {REVIEWS.map((_, i) => (
+                <button key={i} onClick={() => manualGo(i)}
+                        style={{
+                          width: active === i ? '24px' : '7px',
+                          height: '7px', borderRadius: '4px',
+                          background: active === i
+                            ? 'linear-gradient(90deg, #2D3070, #C0392B)'
+                            : 'rgba(45,48,112,.15)',
+                          border: 'none', cursor: 'pointer', padding: 0,
+                          transition: 'width .4s var(--ease-out-expo), background .3s ease',
+                        }}
+                />
+              ))}
+            </div>
+            {/* Pause hint */}
+            <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: '.7rem', color: '#cbd5e1' }}>
+              {paused ? 'Pausiert' : `Weiter in ${INTERVAL / 1000}s`}
+            </span>
+          </div>
         </div>
       </div>
     </section>

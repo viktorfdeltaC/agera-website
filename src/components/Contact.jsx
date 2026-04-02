@@ -42,11 +42,43 @@ const INFO = [
   },
 ]
 
+function addRipple(e) {
+  const btn = e.currentTarget
+  const rect = btn.getBoundingClientRect()
+  const size = Math.max(rect.width, rect.height)
+  const x = e.clientX - rect.left - size / 2
+  const y = e.clientY - rect.top  - size / 2
+  const ripple = document.createElement('span')
+  ripple.className = 'ripple-circle'
+  ripple.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`
+  btn.appendChild(ripple)
+  ripple.addEventListener('animationend', () => ripple.remove())
+}
+
+function SuccessIcon() {
+  return (
+    <div style={{
+      width: '72px', height: '72px', borderRadius: '50%',
+      background: 'linear-gradient(135deg, #2D3070, #C0392B)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      margin: '0 auto 28px',
+      boxShadow: '0 12px 32px rgba(192,57,43,.22)',
+      animation: 'fadeSlideUp .5s var(--ease-out-expo) both',
+    }}>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M6 16l8 8L26 8" stroke="#fff" strokeWidth="2.5"
+              strokeLinecap="round" strokeLinejoin="round"
+              className="check-draw" />
+      </svg>
+    </div>
+  )
+}
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
-  const [sent, setSent] = useState(false)
+  const [form, setForm]       = useState({ name: '', email: '', phone: '', message: '' })
+  const [sent, setSent]       = useState(false)
   const [sending, setSending] = useState(false)
-  const sectionRef = useRef(null)
+  const sectionRef            = useRef(null)
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -60,7 +92,7 @@ export default function Contact() {
   const handleSubmit = (e) => {
     e.preventDefault()
     setSending(true)
-    setTimeout(() => { setSending(false); setSent(true) }, 1400)
+    setTimeout(() => { setSending(false); setSent(true) }, 1600)
   }
 
   return (
@@ -69,58 +101,53 @@ export default function Contact() {
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
         {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: '72px' }}>
-          <div className="reveal" style={{ marginBottom: '16px' }}>
-            <span className="s-label s-label-light">Kontakt</span>
+        <div style={{
+          display: 'grid', gridTemplateColumns: '1fr 1fr',
+          gap: '48px', alignItems: 'end',
+          marginBottom: '72px', paddingBottom: '48px',
+          borderBottom: '1px solid rgba(15,23,42,.07)',
+        }}>
+          <div className="reveal-left">
+            <span className="s-label s-label-light" style={{ marginBottom: '20px', display: 'inline-flex' }}>
+              Kontakt
+            </span>
+            <h2 style={{
+              fontFamily: "'Playfair Display', Georgia, serif",
+              fontSize: 'clamp(2rem, 3.5vw, 3rem)', fontWeight: 600,
+              letterSpacing: '-.025em', lineHeight: 1.1, color: '#0f172a', margin: 0,
+            }}>
+              Sprechen wir über{' '}
+              <em style={{ fontStyle: 'italic', color: '#2D3070' }}>Ihre Immobilie.</em>
+            </h2>
           </div>
-          <h2 className="reveal delay-1" style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
-            fontWeight: 600,
-            letterSpacing: '-.025em',
-            lineHeight: 1.1,
-            color: '#0f172a',
-            marginBottom: '16px',
-          }}>
-            Sprechen wir über{' '}
-            <em style={{ fontStyle: 'italic', color: '#2D3070' }}>Ihre Immobilie.</em>
-          </h2>
-          <p className="reveal delay-2" style={{
-            fontFamily: "'DM Sans', sans-serif",
-            fontSize: '1.0625rem',
-            color: '#64748b',
-            maxWidth: '440px',
-            margin: '0 auto',
-            lineHeight: 1.7,
-          }}>
-            Kostenlose Erstberatung — kein Risiko, keine versteckten Kosten.
-            Wir melden uns innerhalb von 24 Stunden.
-          </p>
+          <div className="reveal">
+            <p style={{
+              fontFamily: "'DM Sans', sans-serif", fontSize: '1rem',
+              color: '#64748b', lineHeight: 1.75, margin: 0, maxWidth: '400px',
+            }}>
+              Kostenlose Erstberatung — kein Risiko, keine versteckten Kosten.
+              Wir melden uns innerhalb von 24 Stunden.
+            </p>
+          </div>
         </div>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1.6fr',
-          gap: '64px',
-          alignItems: 'start',
-        }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '64px', alignItems: 'start' }}>
 
-          {/* Left — info cards */}
+          {/* Info cards */}
           <div className="reveal-left">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {INFO.map((item, i) => (
                 <div key={i}
                      style={{
                        display: 'flex', gap: '16px', alignItems: 'flex-start',
-                       padding: '1.25rem 1.5rem',
-                       background: '#fff',
-                       borderRadius: '14px',
-                       border: '1px solid rgba(45,48,112,.07)',
+                       padding: '1.25rem 1.5rem', background: '#fff',
+                       borderRadius: '14px', border: '1px solid rgba(45,48,112,.07)',
                        boxShadow: '0 2px 8px rgba(0,0,0,.04)',
-                       transition: 'transform .3s ease, box-shadow .3s ease',
+                       transition: 'transform .3s var(--ease-out-quart), box-shadow .3s ease',
+                       cursor: 'default',
                      }}
                      onMouseEnter={e => {
-                       e.currentTarget.style.transform = 'translateY(-3px)'
+                       e.currentTarget.style.transform = 'translateY(-3px) translateX(4px)'
                        e.currentTarget.style.boxShadow = '0 8px 24px rgba(45,48,112,.1)'
                      }}
                      onMouseLeave={e => {
@@ -129,30 +156,26 @@ export default function Contact() {
                      }}
                 >
                   <div style={{
-                    width: '44px', height: '44px', flexShrink: 0,
-                    borderRadius: '10px',
+                    width: '44px', height: '44px', flexShrink: 0, borderRadius: '10px',
                     background: 'linear-gradient(135deg, rgba(45,48,112,.08), rgba(192,57,43,.06))',
                     border: '1px solid rgba(45,48,112,.1)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     color: '#2D3070',
+                    transition: 'background .3s ease, color .3s ease',
                   }}>
                     {item.icon}
                   </div>
                   <div>
                     <div style={{
                       fontFamily: "'DM Sans', sans-serif",
-                      fontSize: '.72rem', fontWeight: 600,
-                      letterSpacing: '.08em', textTransform: 'uppercase',
-                      color: '#94a3b8', marginBottom: '4px',
+                      fontSize: '.72rem', fontWeight: 600, letterSpacing: '.08em',
+                      textTransform: 'uppercase', color: '#94a3b8', marginBottom: '4px',
                     }}>
                       {item.label}
                     </div>
                     <div style={{
-                      fontFamily: "'DM Sans', sans-serif",
-                      fontSize: '.9375rem',
-                      color: '#0f172a',
-                      lineHeight: 1.55,
-                      whiteSpace: 'pre-line',
+                      fontFamily: "'DM Sans', sans-serif", fontSize: '.9375rem',
+                      color: '#0f172a', lineHeight: 1.55, whiteSpace: 'pre-line',
                     }}>
                       {item.value}
                     </div>
@@ -162,30 +185,19 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right — form */}
+          {/* Form */}
           <div className="reveal-right">
             <div style={{
-              background: '#fff',
-              borderRadius: '20px',
-              padding: '48px',
+              background: '#fff', borderRadius: '20px', padding: '48px',
               border: '1px solid rgba(45,48,112,.07)',
               boxShadow: '0 4px 24px rgba(0,0,0,.06)',
             }}>
               {sent ? (
-                <div style={{ textAlign: 'center', padding: '40px 0' }}>
-                  <div style={{
-                    width: '72px', height: '72px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #2D3070, #C0392B)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    margin: '0 auto 28px',
-                    boxShadow: '0 12px 32px rgba(192,57,43,.25)',
-                  }}>
-                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                      <path d="M5 14l7 7L23 7" stroke="#fff" strokeWidth="2.5"
-                            strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </div>
+                <div style={{
+                  textAlign: 'center', padding: '40px 0',
+                  animation: 'fadeSlideUp .5s var(--ease-out-expo) both',
+                }}>
+                  <SuccessIcon />
                   <h3 style={{
                     fontFamily: "'Playfair Display', serif",
                     fontSize: '1.875rem', fontWeight: 600,
@@ -194,12 +206,10 @@ export default function Contact() {
                     Vielen Dank!
                   </h3>
                   <p style={{
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: '.9375rem',
-                    color: '#64748b', lineHeight: 1.7,
-                    maxWidth: '340px', margin: '0 auto',
+                    fontFamily: "'DM Sans', sans-serif", fontSize: '.9375rem',
+                    color: '#64748b', lineHeight: 1.7, maxWidth: '300px', margin: '0 auto',
                   }}>
-                    Ihre Anfrage ist eingegangen. Wir melden uns innerhalb von 24 Stunden bei Ihnen.
+                    Ihre Anfrage ist eingegangen. Wir melden uns innerhalb von 24 Stunden.
                   </p>
                 </div>
               ) : (
@@ -232,23 +242,33 @@ export default function Contact() {
                     <label className="fl-label ta">Ihre Nachricht</label>
                   </div>
 
-                  <button type="submit" disabled={sending} className="btn-grad"
-                          style={{
-                            width: '100%', padding: '1rem',
-                            fontSize: '.9375rem', borderRadius: '10px',
-                            opacity: sending ? .7 : 1,
-                            cursor: sending ? 'wait' : 'pointer',
-                          }}>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="btn-grad"
+                    onClick={!sending ? addRipple : undefined}
+                    style={{
+                      width: '100%', padding: '1rem', fontSize: '.9375rem',
+                      borderRadius: '10px', position: 'relative', overflow: 'hidden',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                      opacity: sending ? .85 : 1,
+                      cursor: sending ? 'wait' : 'pointer',
+                      transition: 'opacity .2s ease, transform .2s var(--ease-out-quart), box-shadow .2s ease',
+                    }}
+                    onMouseEnter={e => { if (!sending) e.currentTarget.style.transform = 'translateY(-2px)' }}
+                    onMouseLeave={e => { e.currentTarget.style.transform = 'none' }}
+                    onMouseDown={e => { e.currentTarget.style.transform = 'scale(0.98)' }}
+                    onMouseUp={e => { e.currentTarget.style.transform = 'translateY(-2px)' }}
+                  >
+                    {sending && <span className="spinner" />}
                     {sending ? 'Wird gesendet…' : 'Anfrage absenden →'}
                   </button>
 
                   <p style={{
-                    fontFamily: "'DM Sans', sans-serif",
-                    fontSize: '.73rem', color: '#94a3b8',
-                    textAlign: 'center', marginTop: '16px', lineHeight: 1.6,
+                    fontFamily: "'DM Sans', sans-serif", fontSize: '.73rem',
+                    color: '#94a3b8', textAlign: 'center', marginTop: '16px', lineHeight: 1.6,
                   }}>
-                    Mit dem Absenden stimmen Sie unserer Datenschutzerklärung zu.
-                    Ihre Daten werden vertraulich behandelt.
+                    Ihre Daten werden vertraulich behandelt und nicht weitergegeben.
                   </p>
                 </form>
               )}

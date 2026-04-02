@@ -43,8 +43,7 @@ export default function CtaSection() {
         <div style={{
           display: 'grid', gridTemplateColumns: '1fr 1fr',
           gap: '48px', alignItems: 'end',
-          marginBottom: '72px',
-          paddingBottom: '48px',
+          marginBottom: '72px', paddingBottom: '48px',
           borderBottom: '1px solid rgba(15,23,42,.07)',
         }}>
           <div className="reveal-left">
@@ -53,12 +52,8 @@ export default function CtaSection() {
             </span>
             <h2 style={{
               fontFamily: "'Playfair Display', Georgia, serif",
-              fontSize: 'clamp(1.875rem, 3.5vw, 2.875rem)',
-              fontWeight: 600,
-              letterSpacing: '-.025em',
-              lineHeight: 1.1,
-              color: '#0f172a',
-              margin: 0,
+              fontSize: 'clamp(1.875rem, 3.5vw, 2.875rem)', fontWeight: 600,
+              letterSpacing: '-.025em', lineHeight: 1.1, color: '#0f172a', margin: 0,
             }}>
               So funktioniert der{' '}
               <em style={{ fontStyle: 'italic', color: '#2D3070' }}>Einstieg.</em>
@@ -66,12 +61,8 @@ export default function CtaSection() {
           </div>
           <div className="reveal">
             <p style={{
-              fontFamily: "'DM Sans', sans-serif",
-              fontSize: '1rem',
-              color: '#64748b',
-              lineHeight: 1.75,
-              margin: 0,
-              maxWidth: '400px',
+              fontFamily: "'DM Sans', sans-serif", fontSize: '1rem',
+              color: '#64748b', lineHeight: 1.75, margin: 0, maxWidth: '400px',
             }}>
               Der Wechsel zu einem neuen Verwalter klingt aufwändig — wir machen ihn einfach.
               Unser erprobter Prozess sorgt für einen reibungslosen Übergang.
@@ -85,58 +76,49 @@ export default function CtaSection() {
             <div key={i}
                  className={`reveal delay-${i + 1}`}
                  style={{
-                   padding: '0 40px 0 0',
-                   borderRight: i < STEPS.length - 1 ? '1px solid rgba(15,23,42,.07)' : 'none',
-                   paddingRight: i < STEPS.length - 1 ? '40px' : '0',
                    paddingLeft: i > 0 ? '40px' : '0',
+                   paddingRight: i < STEPS.length - 1 ? '40px' : '0',
+                   borderRight: i < STEPS.length - 1 ? '1px solid rgba(15,23,42,.07)' : 'none',
                  }}
             >
-              {/* Step number */}
+              {/* Large step number */}
               <div style={{
                 fontFamily: "'Playfair Display', serif",
-                fontSize: '3.5rem',
-                fontWeight: 400,
+                fontSize: '3.5rem', fontWeight: 400,
                 color: 'rgba(15,23,42,.07)',
-                lineHeight: 1,
-                marginBottom: '24px',
-                letterSpacing: '-.04em',
+                lineHeight: 1, marginBottom: '24px', letterSpacing: '-.04em',
               }}>
                 {s.num}
               </div>
 
-              {/* Accent line */}
-              <div style={{
-                width: '32px', height: '2px',
+              {/* Accent line — animated via CSS when .visible is added */}
+              <div className="accent-line" style={{
+                height: '2px',
                 background: 'linear-gradient(90deg, #2D3070, #C0392B)',
                 borderRadius: '1px',
                 marginBottom: '20px',
+                width: '32px', // fallback if animation doesn't fire
               }} />
 
               <h3 style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
-                fontSize: '1.125rem',
-                fontWeight: 600,
-                color: '#0f172a',
-                marginBottom: '14px',
-                letterSpacing: '-.01em',
-                lineHeight: 1.25,
+                fontSize: '1.125rem', fontWeight: 600,
+                color: '#0f172a', marginBottom: '14px',
+                letterSpacing: '-.01em', lineHeight: 1.25,
               }}>
                 {s.title}
               </h3>
 
               <p style={{
                 fontFamily: "'DM Sans', sans-serif",
-                fontSize: '.875rem',
-                color: '#64748b',
-                lineHeight: 1.75,
-                margin: 0,
+                fontSize: '.875rem', color: '#64748b',
+                lineHeight: 1.75, margin: 0,
               }}>
                 {s.desc}
               </p>
             </div>
           ))}
         </div>
-
       </div>
     </section>
   )
